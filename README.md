@@ -16,3 +16,4 @@
 - конфигурация CLI `.terraformrc` и `terraform.rc`.
 
 Строки шаблона с `!` и примером `example_override.tf` закомментированы, поэтому исключений из этих правил нет. Корневой `.gitignore` дополнительно отсекает служебные файлы редакторов и ОС: `.idea/`, `.vscode/`, `.DS_Store`, `Thumbs.db`.
+Fix branch: строка добавлена в ветке fix от коммита Prepare to delete and move.

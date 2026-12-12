@@ -319,3 +319,149 @@ Date:   Thu Dec 10 10:02:21 2026 +0300
 ```
 
 </details>
+
+## Домашнее задание «Основы Git»
+
+Условие: [02-git-02-base](https://github.com/netology-code/sysadm-homeworks/blob/devsys10/02-git-02-base/README.md).
+
+Репозитории:
+
+- GitHub: https://github.com/pavel-logachev/devops-netology
+- GitLab: https://gitlab.com/pavel-logachev/devops-netology
+
+Bitbucket в задаче со звездочкой и необязателен, его не подключал.
+
+### Задача 1. GitLab как второй remote
+
+Зарегистрировался на GitLab и создал публичный проект `devops-netology` без README, чтобы история совпала с GitHub без слияний. Добавил его к репозиторию из прошлого задания отдельным remote `gitlab`. Читаю по HTTPS, а пушу по SSH-ключу, поэтому у `gitlab` разные адреса для fetch и push.
+
+```
+$ git remote add gitlab https://gitlab.com/pavel-logachev/devops-netology.git
+$ git remote set-url --push gitlab git@gitlab.com:pavel-logachev/devops-netology.git
+
+$ git remote -v
+gitlab	https://gitlab.com/pavel-logachev/devops-netology.git (fetch)
+gitlab	git@gitlab.com:pavel-logachev/devops-netology.git (push)
+origin	https://github.com/pavel-logachev/devops-netology.git (fetch)
+origin	https://github.com/pavel-logachev/devops-netology.git (push)
+
+$ git push -u gitlab main
+To gitlab.com:pavel-logachev/devops-netology.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'gitlab/main'.
+
+$ git ls-remote gitlab
+f8950096df7dd84325cb35a2db37892dea79a418	HEAD
+f8950096df7dd84325cb35a2db37892dea79a418	refs/heads/main
+
+$ git ls-remote origin
+f8950096df7dd84325cb35a2db37892dea79a418	HEAD
+f8950096df7dd84325cb35a2db37892dea79a418	refs/heads/main
+```
+
+После push в обоих репозиториях `main` указывает на один и тот же коммит `f895009`, история совпадает. Из-за `-u` ветка `main` стала отслеживать `gitlab/main`, перед задачей 3 вернул ее на GitHub командой `git branch -u origin/main main`.
+
+### Задача 2. Теги
+
+Легковесный тег `v0.0` и аннотированный `v0.1` поставил на HEAD и отправил в оба remote.
+
+```
+$ git tag v0.0
+$ git push origin v0.0
+ * [new tag]         v0.0 -> v0.0
+$ git push gitlab v0.0
+ * [new tag]         v0.0 -> v0.0
+
+$ git tag -a v0.1 -m 'Annotated tag v0.1'
+$ git push origin v0.1
+ * [new tag]         v0.1 -> v0.1
+$ git push gitlab v0.1
+ * [new tag]         v0.1 -> v0.1
+
+$ git cat-file -t v0.0
+commit
+
+$ git cat-file -t v0.1
+tag
+
+$ git show v0.1 --no-patch
+tag v0.1
+Tagger: Pavel Logachev <284014487+pavel-logachev@users.noreply.github.com>
+Date:   Sat Dec 12 10:17:12 2026 +0300
+
+Annotated tag v0.1
+
+commit f8950096df7dd84325cb35a2db37892dea79a418
+Author: Pavel Logachev <284014487+pavel-logachev@users.noreply.github.com>
+Date:   Thu Dec 10 10:05:36 2026 +0300
+
+    Add homework 02-git-01-vcs report
+
+$ git ls-remote --tags gitlab
+f8950096df7dd84325cb35a2db37892dea79a418	refs/tags/v0.0
+311a8ae1befc08f1b8be92281967d297d0e2fc8a	refs/tags/v0.1
+f8950096df7dd84325cb35a2db37892dea79a418	refs/tags/v0.1^{}
+```
+
+Чем отличаются теги. Легковесный `v0.0` – просто имя, которое указывает прямо на коммит, поэтому `git cat-file -t` возвращает `commit`. Аннотированный `v0.1` – отдельный объект типа `tag` со своим хешем `311a8ae`, автором, датой и сообщением, а уже он ссылается на коммит (строка `^{}` в `ls-remote`). На GitHub в списке тегов оба выглядят одинаково, у каждого коммит `f895009` и архивы. GitLab у `v0.1` показывает сообщение тега, у `v0.0` его нет.
+
+GitHub, страница Tags:
+
+![Теги на GitHub](img/github-tags.png)
+
+GitLab, страница Tags:
+
+![Теги на GitLab](img/gitlab-tags.png)
+
+### Задача 3. Ветка fix
+
+Нашел в `git log` хеш коммита `Prepare to delete and move`, перешел на него (detached HEAD), создал от него ветку `fix` и отправил на GitHub. Потом добавил строку в `README.md` в этой ветке и запушил коммит.
+
+```
+$ git log --oneline
+f895009 Add homework 02-git-01-vcs report
+b39f35e Moved and deleted
+0bbf79b Prepare to delete and move
+85a2ff6 Added gitignore
+bf6689d First commit
+77fc734 Initial commit
+
+$ git checkout 0bbf79b
+HEAD is now at 0bbf79b Prepare to delete and move
+
+$ git switch -c fix
+Switched to a new branch 'fix'
+
+$ git push -u origin fix
+To https://github.com/pavel-logachev/devops-netology.git
+ * [new branch]      fix -> fix
+branch 'fix' set up to track 'origin/fix'.
+
+$ git commit -m 'Update README in fix branch'
+[fix 8eaae9d] Update README in fix branch
+ 1 file changed, 1 insertion(+)
+
+$ git push
+To https://github.com/pavel-logachev/devops-netology.git
+   0bbf79b..8eaae9d  fix -> fix
+
+$ git log --oneline --graph --all
+* 8eaae9d Update README in fix branch
+| * f895009 Add homework 02-git-01-vcs report
+| * b39f35e Moved and deleted
+|/
+* 0bbf79b Prepare to delete and move
+* 85a2ff6 Added gitignore
+* bf6689d First commit
+* 77fc734 Initial commit
+```
+
+Пока в `fix` не было своих коммитов, ветка просто указывала на `Prepare to delete and move`, который уже есть в истории `main`, поэтому отдельной линии у нее не было. После коммита в `fix` от этого коммита ушла вторая линия, а `main` пошла своей дорогой с `Moved and deleted` и отчетом прошлого задания. То же видно в `git log --graph --all`: две ветки расходятся от `0bbf79b`.
+
+![Network на GitHub](img/github-network.png)
+
+Ветку `fix` позже отправил и в GitLab, чтобы ветки в обоих репозиториях совпадали.
+
+### Задача 4. Git в IDE
+
+PyCharm на этой машине не установлен, поэтому коммиты в этом задании сделаны из консоли. Панель Git в PyCharm (View → Tool Windows → Git) устроена так же: вкладка Local Changes показывает измененные файлы, коммит делается кнопкой Commit внизу, push – через Git → Push.

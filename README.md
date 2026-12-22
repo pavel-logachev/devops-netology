@@ -465,3 +465,13 @@ $ git log --oneline --graph --all
 ### Задача 4. Git в IDE
 
 PyCharm на этой машине не установлен, поэтому коммиты в этом задании сделаны из консоли. Панель Git в PyCharm (View → Tool Windows → Git) устроена так же: вкладка Local Changes показывает измененные файлы, коммит делается кнопкой Commit внизу, push – через Git → Push.
+
+## Домашнее задание «Ветвления в Git»
+
+Отчет с шагами, разбором конфликтов и графиками Network: [02-git-03-branching.md](02-git-03-branching.md).
+
+График Network репозитория: https://github.com/pavel-logachev/devops-netology/network
+
+## Домашнее задание «Инструменты Git»
+
+Ответы и команды проверки по репозиторию `hashicorp/terraform`: [02-git-04-tools.md](02-git-04-tools.md).
